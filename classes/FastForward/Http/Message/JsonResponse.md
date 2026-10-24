@@ -5,6 +5,8 @@ Provides a JSON-specific HTTP response implementation that complies with PSR-7 R
 This class MUST be used when returning JSON payloads over HTTP responses.
 It automatically sets the 'Content-Type' header to 'application/json' with the specified charset.
 
+A body replaced through PSR-7 withBody() may be any StreamInterface.
+
 ***
 
 * Full name: `\FastForward\Http\Message\JsonResponse`
@@ -45,11 +47,19 @@ Retrieves the payload contained in the response body.
 public getPayload(): mixed
 ```
 
-This method MUST return the same payload provided during construction or via withPayload().
+Original payload streams return their stored payload. Generic readable,
+seekable streams are decoded as associative JSON without changing the cursor.
+Invalid JSON throws JsonException; unreadable, detached or non-seekable
+generic streams throw RuntimeException rather than being consumed.
 
 **Return Value:**
 
 the decoded JSON payload
+
+**Throws:**
+
+- [`JsonException`](../../../JsonException)
+- [`RuntimeException`](../../../RuntimeException)
 
 ***
 
